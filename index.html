@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1118"><title>MY CHARTS</title>
+<style>
+:root{--bg:#0b1118;--panel:#121d28;--panel2:#172431;--line:#26394a;--text:#e8f0f6;--muted:#91a5b5;--cyan:#62c5e8;--amber:#e4b45c;--green:#73c7a0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Roboto,Arial,sans-serif}
+header{height:62px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#0d151e;position:sticky;top:0;z-index:5}
+.brand{font-weight:800;letter-spacing:2px}.brand span{color:var(--cyan)}.status{font-size:10px;color:var(--green);letter-spacing:1px}
+main{padding:18px;max-width:760px;margin:auto}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--muted);margin:8px 0}
+h1{font-size:26px;margin:5px 0 4px;letter-spacing:.5px}p.sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:16px;min-height:108px;text-align:left;color:var(--text)}
+.tile:active,.btn:active{border-color:var(--cyan);transform:scale(.99)}.glyph{font-size:21px;color:var(--cyan);margin-bottom:13px}.tile b{display:block;font-size:13px;letter-spacing:.6px}.tile small{color:var(--muted);font-size:11px;display:block;margin-top:5px}
+.section{margin-top:24px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.sectionhead b{font-size:12px;letter-spacing:1px}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:9px;padding:12px 14px;font-weight:600;font-size:12px}
+.btn.primary{background:#123044;border-color:#23516a;color:#a8e7ff}.btn.warn{color:var(--amber)}
+.search{width:100%;padding:14px;border:1px solid var(--line);background:#0e1822;color:var(--text);border-radius:9px;font-size:15px;outline:none}
+.row{display:flex;gap:8px;align-items:center}.row .btn{flex:1}
+.notice{border-left:3px solid var(--amber);background:#211e18;padding:12px;border-radius:4px;color:#d9c49b;font-size:11px;line-height:1.5;margin-top:15px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.item small{display:block;color:var(--muted);margin-top:4px}.item button{background:transparent;color:var(--cyan);border:1px solid var(--line);border-radius:7px;padding:8px}
+footer{padding:25px 18px 35px;text-align:center;color:#607486;font-size:10px;letter-spacing:1px}
+.hidden{display:none!important}.pill{font-size:9px;color:var(--green);border:1px solid #285442;border-radius:20px;padding:4px 7px}
+#portalFrame{position:fixed;inset:62px 0 0;width:100%;height:calc(100% - 62px);border:0;background:white;z-index:10}
+</style></head>
+<body>
+<header><div class="brand">MY <span>CHARTS</span></div><div class="status">● VATSIM EDITION</div></header>
+<main id="home">
+<div class="eyebrow">ELECTRONIC FLIGHT BAG / SIMULATION</div><h1>FLIGHT DECK</h1><p class="sub">Charts & airport reference library</p>
+<div class="grid">
+<button class="tile" onclick="portal()"><div class="glyph">▤</div><b>AIRPORT CHARTS</b><small>PortalPasha catalogue</small></button>
+<button class="tile" onclick="importPdf()"><div class="glyph">⇩</div><b>OFFLINE LIBRARY</b><small>Import and keep PDF charts</small></button>
+<button class="tile" onclick="showSaved()"><div class="glyph">▣</div><b>MY DOCUMENTS</b><small>Saved charts on this device</small></button>
+<button class="tile" onclick="route()"><div class="glyph">⇄</div><b>FLIGHT DESK</b><small>Departure / arrival notes</small></button>
+</div>
+<div class="section">
+<div class="sectionhead"><b>QUICK AIRPORT LOOKUP</b><span class="pill">ICAO / IATA</span></div>
+<div class="row"><input id="icao" class="search" maxlength="4" placeholder="Например, EVRA / EDDL" autocapitalize="characters"></div>
+<div class="row" style="margin-top:9px"><button class="btn primary" onclick="lookup()">OPEN AIRPORT CHARTS</button><button class="btn" onclick="favCurrent()">☆ FAVORITE</button></div>
+</div>
+<div class="section">
+<div class="sectionhead"><b>FAVORITE AIRPORTS</b></div><div id="favs" class="row" style="flex-wrap:wrap"></div>
+</div>
+<div class="notice"><b>SIMULATION USE ONLY.</b> This app is an independent VATSIM flight-simulation document organizer. It is not an approved EFB or navigation source. Always verify chart provider, revision and effective dates. Some PortalPasha documents may be outdated or subject to copyright restrictions.</div>
+</main>
+<section id="savedPage" class="hidden" style="padding:18px;max-width:760px;margin:auto">
+<div class="sectionhead"><b>OFFLINE DOCUMENTS</b><button class="btn" onclick="home()">BACK</button></div>
+<p class="sub">PDF files imported by you are stored inside the app on this device.</p><div id="savedList"></div>
+<button class="btn primary" onclick="importPdf()" style="width:100%;margin-top:12px">＋ IMPORT PDF</button>
+</section>
+<section id="routePage" class="hidden" style="padding:18px;max-width:760px;margin:auto">
+<div class="sectionhead"><b>FLIGHT DESK / VATSIM</b><button class="btn" onclick="home()">BACK</button></div>
+<div class="eyebrow">DEPARTURE</div><input class="search" id="dep" placeholder="ICAO departure e.g. EVRA">
+<div class="eyebrow" style="margin-top:15px">ARRIVAL</div><input class="search" id="arr" placeholder="ICAO arrival e.g. EDDL">
+<div class="eyebrow" style="margin-top:15px">ROUTE / REMARKS</div><textarea class="search" id="routeText" rows="4" placeholder="Paste your SimBrief route or ATC notes"></textarea>
+<button class="btn primary" style="width:100%;margin-top:12px" onclick="saveRoute()">SAVE FLIGHT NOTES</button><p class="sub" id="routeSaved"></p>
+</section>
+<script>
+function snd(){try{Android.sound()}catch(e){}}
+function portal(){snd();try{Android.openPortal()}catch(e){location.href='https://portalpasha.ru/charts/'}}
+function importPdf(){snd();try{Android.choosePdf()}catch(e){alert('PDF import is available in the Android app.')}}
+function home(){snd();document.getElementById('home').classList.remove('hidden');document.getElementById('savedPage').classList.add('hidden');document.getElementById('routePage').classList.add('hidden')}
+function showSaved(){snd();document.getElementById('home').classList.add('hidden');document.getElementById('routePage').classList.add('hidden');document.getElementById('savedPage').classList.remove('hidden');try{Android.getSaved()}catch(e){}}
+function renderSaved(items){let el=document.getElementById('savedList');if(!el)return;el.innerHTML='';if(!items.length){el.innerHTML='<p class="sub">Пока нет сохранённых PDF. Импортируй карту через кнопку ниже.</p>';return}items.forEach((x,i)=>{let d=document.createElement('div');d.className='item';let name=document.createElement('div');name.innerHTML='<b></b><small>OFFLINE PDF</small>';name.querySelector('b').textContent=x.name;let b=document.createElement('button');b.textContent='OPEN';b.onclick=()=>{snd();Android.openSaved(i)};let del=document.createElement('button');del.textContent='×';del.onclick=()=>{snd();Android.deleteSaved(i)};d.append(name,b,del);el.append(d)})}
+function lookup(){let c=document.getElementById('icao').value.trim().toUpperCase();if(!/^[A-Z0-9]{3,4}$/.test(c)){alert('Введи корректный ICAO или IATA код.');return}snd();try{Android.openPortal()}catch(e){location.href='https://portalpasha.ru/charts/'}; }
+function favCurrent(){let c=document.getElementById('icao').value.trim().toUpperCase();if(!/^[A-Z0-9]{3,4}$/.test(c))return alert('Сначала введи код аэропорта.');let v=!Android.isFavorite(c);Android.favorite(c,v);snd();renderFavs()}
+function renderFavs(){let el=document.getElementById('favs');el.innerHTML='';['EVRA','EGLL','EDDF','EHAM'].forEach(c=>{if(Android.isFavorite(c)){let b=document.createElement('button');b.className='btn';b.textContent=c;b.onclick=()=>{document.getElementById('icao').value=c;lookup()};el.append(b)}})}
+function route(){snd();document.getElementById('home').classList.add('hidden');document.getElementById('savedPage').classList.add('hidden');document.getElementById('routePage').classList.remove('hidden');document.getElementById('dep').value=localStorage.dep||'';document.getElementById('arr').value=localStorage.arr||'';document.getElementById('routeText').value=localStorage.rt||''}
+function saveRoute(){localStorage.dep=document.getElementById('dep').value.toUpperCase();localStorage.arr=document.getElementById('arr').value.toUpperCase();localStorage.rt=document.getElementById('routeText').value;snd();document.getElementById('routeSaved').textContent='Flight notes saved on this device.'}
+window.renderSaved=renderSaved;
+try{renderFavs()}catch(e){}
+</script></body></html>
